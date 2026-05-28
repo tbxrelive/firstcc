@@ -1,0 +1,12 @@
+# 构建临时文件
+temp_b64.txt
+flac_b64.txt
+
+# 原始无损音频（已弃用，29MB）
+F000000gUIWf0kGZbD.flac
+
+# 构建产物（内嵌音频，~5MB）
+summer-wind-final.html
+
+# Claude Code 内部文件
+.claude/

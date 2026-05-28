@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>🌻 等风也等你</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 80%, #b8860b 0%, #8b5e3c 12%, #5d2a3a 30%, #2d1b2e 55%, #0f0a1a 78%, #06040e 100%);
+    font-family: "PingFang SC", "Noto Serif SC", "STSong", "Songti SC", "Microsoft YaHei", serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: default;
+  }
+
+  canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+  /* ===== 标题 ===== */
+  .title-area {
+    position: fixed;
+    top: 5vh;
+    left: 0; right: 0;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .title {
+    font-size: 2rem;
+    font-weight: 300;
+    color: rgba(255, 210, 140, 0.9);
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 20px rgba(255, 160, 60, 0.3);
+  }
+  .title-sub {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.25em;
+    margin-top: 6px;
+  }
+
+  /* ===== 向日葵装饰 ===== */
+  .sunflower-deco {
+    position: fixed;
+    z-index: 4;
+    pointer-events: none;
+    font-size: 2.2rem;
+    opacity: 0.7;
+    filter: drop-shadow(0 0 6px rgba(255, 180, 40, 0.3));
+    animation: sunflowerSway 4s ease-in-out infinite;
+  }
+  .sunflower-deco:nth-child(1) { animation-delay: 0s; }
+  .sunflower-deco:nth-child(2) { animation-delay: 1.3s; }
+  .sunflower-deco:nth-child(3) { animation-delay: 2.6s; }
+
+  @keyframes sunflowerSway {
+    0%, 100% { transform: rotate(-5deg) scale(1); }
+    50%      { transform: rotate(5deg) scale(1.08); }
+  }
+
+  /* 底部暖光 — 模拟向日葵花田 */
+  .field-glow {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 30vh;
+    background: linear-gradient(0deg, rgba(180, 130, 20, 0.15) 0%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .gramophone {
+    position: fixed;
+    bottom: 12vh;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    width: 300px;
+    height: 260px;
+    pointer-events: none;
+  }
+
+  .turntable {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%,
+      #1a1a1a 0%, #0f0f0f 40%, #0a0a0a 58%, #111 60%,
+      #0a0a0a 63%, #111 66%, #0d0d0d 72%, #111 76%,
+      #0a0a0a 82%, #151515 85%, #0a0a0a 90%, #111 93%, #0a0a0a 100%
+    );
+    box-shadow:
+      0 0 0 3px rgba(0,0,0,0.5),
+      0 0 0 6px #222,
+      0 0 0 7px rgba(255,255,255,0.04),
+      0 8px 30px rgba(0,0,0,0.5);
+    animation: spin 3s linear infinite paused;
+  }
+  .turntable.playing { animation-play-state: running; }
+
+  @keyframes spin {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to   { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  .record-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ff8a65, #d84315);
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.4);
+  }
+  .record-label::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #1a1a1a;
+  }
+
+  /* 唱臂 */
+  .tonearm-pivot {
+    position: absolute;
+    top: 20px; right: 22px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #9e9e9e, #424242);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .tonearm {
+    position: absolute;
+    top: 50px; right: 28px;
+    width: 100px; height: 3px;
+    background: linear-gradient(90deg, #757575, #555);
+    border-radius: 2px;
+    transform: rotate(-30deg);
+    transform-origin: right center;
+  }
+  .tonearm::after {
+    content: "";
+    position: absolute;
+    left: -4px; top: -4px;
+    width: 6px; height: 10px;
+    background: #666;
+    border-radius: 2px;
+  }
+
+  /* 喇叭 */
+  .horn-back {
+    position: absolute;
+    top: 10px; left: 8px;
+    width: 70px; height: 80px;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,200,80,0.5), rgba(200,130,30,0.25), transparent 70%);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    filter: blur(4px);
+    opacity: 0.6;
+  }
+  .horn-front {
+    position: absolute;
+    top: 30px; left: 20px;
+    width: 40px; height: 35px;
+    background: linear-gradient(135deg, #ffd54f, #ffb300, #e65100);
+    clip-path: polygon(100% 0%, 0% 50%, 100% 100%);
+    border-radius: 3px;
+    box-shadow: 0 0 25px rgba(255, 160, 20, 0.35);
+  }
+
+  .base {
+    position: absolute;
+    bottom: -36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 40px;
+    background: linear-gradient(180deg, #5d4037, #3e2723);
+    border-radius: 10px;
+    box-shadow:
+      0 4px 16px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  /* ===== 孔明灯 ===== */
+  .lanterns-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .lantern {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: filter 0.4s ease;
+  }
+
+  .lantern-body {
+    width: 48px;
+    height: 58px;
+    background: radial-gradient(ellipse at 50% 30%, #ffcc80 0%, #ff9800 35%, #e65100 100%);
+    border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+    box-shadow:
+      0 0 18px rgba(255, 160, 30, 0.4),
+      0 0 35px rgba(255, 120, 20, 0.2),
+      inset 0 -12px 24px rgba(0,0,0,0.2);
+    position: relative;
+  }
+
+  /* 灯笼骨架线 */
+  .lantern-body::before {
+    content: "";
+    position: absolute;
+    inset: 4px 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: inherit;
+  }
+
+  .lantern-body::after {
+    content: "";
+    position: absolute;
+    top: 8px; left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 2px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 1px;
+  }
+
+  .lantern-ring {
+    width: 24px;
+    height: 7px;
+    background: linear-gradient(180deg, #5d4037, #3e2723);
+    border-radius: 0 0 5px 5px;
+    margin-top: -2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  /* 灯笼下的火星 */
+  .lantern-spark {
+    width: 4px; height: 4px;
+    background: #ff9800;
+    border-radius: 50%;
+    margin-top: 2px;
+    box-shadow: 0 0 8px #ff9800, 0 0 16px #ff6d00;
+    animation: sparkFlicker 0.3s ease-in-out infinite alternate;
+  }
+
+  @keyframes sparkFlicker {
+    from { opacity: 0.4; transform: scale(0.8); }
+    to   { opacity: 1;   transform: scale(1.2); }
+  }
+
+  /* 灯笼光晕层 — 独立出来用于加强 */
+  .lantern-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,180,60,0.35) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .lantern:hover { filter: brightness(1.3); }
+  .lantern:hover .lantern-body {
+    box-shadow:
+      0 0 25px rgba(255, 180, 30, 0.6),
+      0 0 50px rgba(255, 140, 20, 0.3),
+      inset 0 -12px 24px rgba(0,0,0,0.15);
+  }
+
+  /* 点击瞬间 */
+  .lantern.flash .lantern-body {
+    box-shadow:
+      0 0 40px rgba(255, 220, 80, 0.8),
+      0 0 150px rgba(255, 180, 30, 0.7),
+      0 0 250px rgba(255, 140, 20, 0.4);
+    background: radial-gradient(ellipse at 50% 30%, #fff3e0 0%, #ffb74d 35%, #ff6d00 100%);
+  }
+
+  /* ===== 诗意卡片 ===== */
+  .poem-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 4, 12, 0);
+    pointer-events: none;
+    transition: background 0.6s ease;
+  }
+  .poem-overlay.active {
+    background: rgba(4, 4, 12, 0.55);
+    pointer-events: auto;
+  }
+
+  .poem-card {
+    background: rgba(22, 20, 36, 0.95);
+    border: 1px solid rgba(255, 200, 120, 0.3);
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
+    max-width: 88vw;
+    max-height: 78vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    text-align: center;
+    box-shadow:
+      0 0 80px rgba(255, 160, 40, 0.25),
+      0 0 200px rgba(255, 120, 20, 0.1);
+    opacity: 0;
+    transform: scale(0.7) translateY(20px);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+  .poem-overlay.active .poem-card {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  .poem-card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(255,200,100,0.4), transparent 40%, rgba(255,160,40,0.3) 80%);
+    z-index: -1;
+    filter: blur(8px);
+  }
+
+  /* 装饰性小星星 */
+  .poem-card::after {
+    content: "✦";
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1rem;
+    color: rgba(255, 200, 100, 0.8);
+    text-shadow: 0 0 10px rgba(255, 180, 60, 0.5);
+  }
+
+  .poem-text {
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: #ffe0b2;
+    letter-spacing: 0.1em;
+    line-height: 2;
+    text-shadow: 0 0 15px rgba(255, 180, 80, 0.25);
+  }
+
+  /* 告白信特殊样式 */
+  .poem-card.confession-card {
+    background: rgba(30, 18, 32, 0.92);
+    border: 1px solid rgba(255, 150, 180, 0.4);
+    box-shadow:
+      0 0 80px rgba(255, 120, 160, 0.3),
+      0 0 200px rgba(255, 100, 140, 0.12);
+    padding: 2.8rem 3.2rem;
+  }
+  .poem-card.confession-card::before {
+    background: linear-gradient(135deg, rgba(255,150,180,0.5), transparent 40%, rgba(255,180,140,0.4) 80%);
+  }
+  .poem-card.confession-card::after {
+    content: "💌";
+    font-size: 1.3rem;
+    top: -22px;
+  }
+  .poem-card.confession-card .poem-text {
+    color: #ffe4e9;
+    font-size: 1.3rem;
+    line-height: 2.2;
+    text-shadow: 0 0 15px rgba(255, 150, 180, 0.3);
+  }
+
+  .poem-particles {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    pointer-events: none;
+  }
+
+  .poem-particle {
+    position: absolute;
+    pointer-events: none;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: #ffb74d;
+    animation: poemParticleOut 1.5s ease-out forwards;
+  }
+
+  @keyframes poemParticleOut {
+    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--px), var(--py)) scale(0); opacity: 0; }
+  }
+
+  /* ===== 底部提示 ===== */
+  .hint {
+    position: fixed;
+    bottom: 3.5vh;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.25);
+    letter-spacing: 0.15em;
+    z-index: 10;
+    pointer-events: none;
+    animation: hintPulse 3s ease-in-out infinite;
+  }
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.25; }
+    50%      { opacity: 0.6; }
+  }
+
+  /* ===== 音乐控制 ===== */
+  .music-toggle {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 100;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  .music-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  /* ===== 爱心阵型 ===== */
+  .heart-formation {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    pointer-events: none;
+  }
+  .mini-heart {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px rgba(255, 100, 140, 0.6));
+    animation: heartPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes heartPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.25); }
+  }
+  /* ===== 响应式 ===== */
+  @media (max-width: 600px) {
+    .title { font-size: 1.5rem; }
+    .gramophone { transform: translateX(-50%) scale(0.7); bottom: 8vh; }
+    .lantern-body { width: 40px; height: 48px; }
+    .lantern-ring { width: 20px; height: 6px; }
+    .lantern-glow { width: 70px; height: 70px; }
+    .poem-card { padding: 2rem 1.8rem; }
+    .poem-text { font-size: 1.2rem; line-height: 1.8; }
+    .music-toggle { bottom: 20px; right: 20px; width: 38px; height: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fireflyCanvas"></canvas>
+
+<!-- 向日葵装饰 -->
+<div class="field-glow"></div>
+
+<!-- 标题 -->
+<div class="title-area">
+  <h1 class="title">等 风 也 等 你</h1>
+  <p class="title-sub">SUMMER BREEZE · SUNFLOWER WISH</p>
+</div>
+
+<!-- 留声机 -->
+<div class="gramophone">
+  <div class="horn-back"></div>
+  <div class="horn-front"></div>
+  <div class="tonearm-pivot"></div>
+  <div class="tonearm"></div>
+  <div class="turntable" id="turntable">
+    <div class="record-label"></div>
+  </div>
+  <div class="base"></div>
+</div>
+
+<!-- 向日葵装饰（相对于留声机位置）-->
+<div class="sunflower-deco" style="bottom:22vh;left:18%;">🌻</div>
+<div class="sunflower-deco" style="bottom:16vh;right:14%;">🌻</div>
+<div class="sunflower-deco" style="bottom:28vh;left:50%;margin-left:-20px;">🌻</div>
+
+<!-- 孔明灯们 -->
+<div class="lanterns-layer" id="lanternsLayer"></div>
+
+<!-- 诗意卡片 -->
+<div class="poem-overlay" id="poemOverlay">
+  <div class="poem-card">
+    <div class="poem-text" id="poemText"></div>
+  </div>
+</div>
+
+<!-- 诗意粒子 -->
+<div class="poem-particles" id="poemParticles"></div>
+
+<!-- 音乐控制 -->
+<button class="music-toggle" id="musicToggle" title="音乐开关">🔊</button>
+
+<div class="hint">轻触天灯 · 有悄悄话要告诉你 💛</div>
+
+<audio id="bgm" loop preload="auto" src="__AUDIO_DATA_URI__"></audio>
+
+<script>
+// ==================== 夏天的风 — 夏夜留声机 ====================
+
+const messages = [
+  "愿夏天的风\n吹来所有你期待的\n好消息 🍃",
+  "你一笑\n整个夏天\n都变得温柔了 🌊",
+  "天气很热\n但你是清凉的\n那阵微风 🎐",
+  "海风 星空 蝉鸣\n这个夏天\n因为你更美好 ✨",
+  "温柔懒懒的海风\n吹到高高的山峰\n吹到你的耳边 ⛰️",
+  "夏天的风\n正暖暖吹过\n穿过头发穿过耳朵 💫",
+  "愿你每一天\n都像夏夜的星空\n闪闪发光 🌌",
+  "和你有关的夏天\n风都是甜的\n空气都是暖的 🍉",
+  "所有的美好\n都发生在夏天\n包括遇见你 🌻",
+  "阳光很好\n风很温柔\n你也是 ☀️",
+  "愿你像夏天的风\n自由自在\n无忧无虑 🕊️",
+  "冰西瓜 空调\n和你在一起\n就是完美夏天 🍧",
+  "风说了很多\n把夏天\n注得盈满 🌿",
+  "这个夏天\n愿你所想\n皆如愿 🌙",
+];
+
+// ==================== 萤火虫 Canvas ====================
+const canvas = document.getElementById("fireflyCanvas");
+const ctx = canvas.getContext("2d");
+let W, H;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+const particles = [];
+const FF_COUNT = 35;
+const PETAL_COUNT = 15;
+// 萤火虫
+for (let i = 0; i < FF_COUNT; i++) {
+  particles.push({
+    type: "firefly",
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 1.8 + 0.6,
+    vx: (Math.random() - 0.5) * 0.25,
+    vy: (Math.random() - 0.5) * 0.25 - 0.08,
+    glow: Math.random(),
+    glowSpeed: 0.004 + Math.random() * 0.014,
+  });
+}
+// 向日葵花瓣
+for (let i = 0; i < PETAL_COUNT; i++) {
+  particles.push({
+    type: "petal",
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 2.5 + 1.5,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: -0.3 - Math.random() * 0.6,
+    glow: Math.random(),
+    glowSpeed: 0.006 + Math.random() * 0.012,
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.04,
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+
+  for (const p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.glow += p.glowSpeed;
+    if (p.glow > 1 || p.glow < 0) p.glowSpeed *= -1;
+    if (p.x < -30) p.x = W + 30;
+    if (p.x > W + 30) p.x = -30;
+    if (p.y < -30) p.y = H + 30;
+    if (p.y > H + 30) p.y = -30;
+
+    if (p.type === "firefly") {
+      const alpha = 0.2 + p.glow * 0.55;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 220, 120, ${alpha})`;
+      ctx.fill();
+      if (p.r > 1.2 && alpha > 0.5) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 200, 100, ${alpha * 0.1})`;
+        ctx.fill();
+      }
+    } else {
+      // 向日葵花瓣
+      p.rotation += p.rotSpeed;
+      const alpha = 0.3 + p.glow * 0.4;
+      const colors = ["#ffc107", "#ffb300", "#ff9800", "#ffa000", "#ffcc02"];
+      const color = colors[Math.floor(p.glow * colors.length) % colors.length];
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r, p.r * 0.45, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+  }
+
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ==================== 音频控制 ====================
+const bgm = document.getElementById("bgm");
+const turntable = document.getElementById("turntable");
+const musicToggle = document.getElementById("musicToggle");
+let musicPlaying = false;
+
+function playMusic() {
+  bgm.play().then(() => {
+    musicPlaying = true;
+    turntable.classList.add("playing");
+    musicToggle.textContent = "🔊";
+  }).catch(() => {
+    musicPlaying = false;
+    turntable.classList.remove("playing");
+    musicToggle.textContent = "🔇";
+  });
+}
+function pauseMusic() {
+  bgm.pause();
+  musicPlaying = false;
+  turntable.classList.remove("playing");
+  musicToggle.textContent = "🔇";
+}
+musicToggle.addEventListener("click", e => {
+  e.stopPropagation();
+  musicPlaying ? pauseMusic() : playMusic();
+});
+
+function tryAutoPlay() { if (!musicPlaying) playMusic(); }
+document.body.addEventListener("click", tryAutoPlay, { once: false });
+
+bgm.addEventListener("error", () => {
+  console.log("💡 音源加载失败");
+});
+
+// ==================== 孔明灯系统 ====================
+const lanternsLayer = document.getElementById("lanternsLayer");
+const poemOverlay = document.getElementById("poemOverlay");
+const poemCard = document.querySelector(".poem-card");
+const poemText = document.getElementById("poemText");
+const poemParticles = document.getElementById("poemParticles");
+
+const lanterns = [];
+const LANTERN_COUNT = 5;
+
+function createLantern() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "lantern";
+  wrapper.innerHTML = `
+    <div class="lantern-glow"></div>
+    <div class="lantern-body"></div>
+    <div class="lantern-ring"></div>
+    <div class="lantern-spark"></div>
+  `;
+
+  // 随机初始位置
+  const x = 60 + Math.random() * (W - 120);
+  const y = 80 + Math.random() * (H - 200);
+
+  const data = {
+    el: wrapper,
+    x, y,
+    baseX: x,
+    vy: -(0.15 + Math.random() * 0.35),
+    swayAmp: 15 + Math.random() * 25,
+    swaySpeed: 0.003 + Math.random() * 0.006,
+    swayPhase: Math.random() * Math.PI * 2,
+    flashTimer: null,
+  };
+
+  wrapper.style.left = x + "px";
+  wrapper.style.top  = y + "px";
+  lanternsLayer.appendChild(wrapper);
+
+  wrapper.addEventListener("click", e => {
+    e.stopPropagation();
+    tryAutoPlay();
+    onLanternClick(data);
+  });
+
+  lanterns.push(data);
+  return data;
+}
+
+// 创建初始灯笼
+for (let i = 0; i < LANTERN_COUNT; i++) createLantern();
+
+// 让灯笼分散在不同高度
+lanterns.forEach((l, i) => {
+  l.y = 80 + (H - 240) * (i / LANTERN_COUNT);
+  l.el.style.top = l.y + "px";
+});
+
+// 动画循环
+let animFrame;
+function animateLanterns() {
+  for (const l of lanterns) {
+    if (l.el.classList.contains("flash")) continue;
+
+    l.swayPhase += l.swaySpeed;
+    l.y += l.vy;
+    l.x = l.baseX + Math.sin(l.swayPhase) * l.swayAmp;
+
+    // 飘出顶部 → 从底部重新进入
+    if (l.y < -100) {
+      l.y = H + 80;
+      l.baseX = 60 + Math.random() * (W - 120);
+      l.x = l.baseX;
+    }
+    // 飘出底部（极少情况）→ 回到顶部
+    if (l.y > H + 120) {
+      l.y = -80;
+      l.baseX = 60 + Math.random() * (W - 120);
+      l.x = l.baseX;
+    }
+
+    l.el.style.left = l.x + "px";
+    l.el.style.top  = l.y + "px";
+  }
+
+  animFrame = requestAnimationFrame(animateLanterns);
+}
+animateLanterns();
+
+// ==================== 点击灯笼 → 诗意卡片 ====================
+const confessionText = "星神 ✨<br><br>\
+真的很庆幸能够认识你 💫<br>\
+就像一束光照进了<br>\
+我原本平淡的生活<br>\
+原本暗淡的世界<br>\
+突然变得五彩缤纷起来了 🌈<br><br>\
+我始终相信<br>\
+人与人之间的相识不是偶然<br>\
+我们的遇见<br>\
+一定存在必然的联系 💗<br><br>\
+始于人才市场 🏢<br>\
+随着不断的接触和了解<br>\
+让我渐渐发现<br>\
+你是一个很好的人 💕<br>\
+所以渴望与你<br>\
+建立更加密切的关系 🤝<br>\
+也同样希望你也是如此 🥰<br><br>\
+从7哥鸡脚筋 🍗<br>\
+到星神的超级指挥系统 🎮<br>\
+还有腾讯会议的共同电视 💻<br>\
+星神大营养师 🥗<br>\
+一起运动 🏃 一起散步 🚶<br>\
+一起玩游戏 🎮 一起锻炼 💪<br>\
+共同分享生活的美好点滴 📸<br>\
+也包括一起计划未来的规划 🗺️<br><br>\
+未来还有很多<br>\
+我们可以一起去探索的地方<br>\
+一起去未知的冒险 🏔️<br>\
+希望我可以携手你<br>\
+一起去探险 ✨<br><br>\
+我喜欢你，小宝 🐣<br>\
+你可以做我女朋友吗 💖";
+
+let usedMessages = [];
+let confessionReady = false;
+let showingConfession = false;
+let poemTimeout = null;
+
+function onLanternClick(data) {
+  // 告白信正显示时不响应灯笼点击
+  if (showingConfession) return;
+
+  // 灯笼闪光
+  data.el.classList.add("flash");
+  clearTimeout(data.flashTimer);
+  data.flashTimer = setTimeout(() => data.el.classList.remove("flash"), 600);
+
+  // 所有普通消息看完 → 下一封是告白信
+  if (confessionReady) {
+    showConfession();
+    return;
+  }
+
+  // 选随机文案（不重复轮播，7 句后出告白信）
+  const MAX_PRE = 7;
+  if (usedMessages.length >= MAX_PRE) usedMessages = [];
+  const pool = messages.filter(m => !usedMessages.includes(m));
+  const msg = pool[Math.floor(Math.random() * pool.length)];
+  usedMessages.push(msg);
+
+  // 看满 7 句 → 下次点开出告白信
+  confessionReady = (usedMessages.length >= MAX_PRE);
+
+  // 显示卡片
+  poemCard.className = "poem-card";
+  poemText.innerHTML = msg.replace(/\n/g, "<br>");
+  poemOverlay.classList.add("active");
+  showingConfession = false;
+
+  // 爆发金色粒子
+  spawnPoemParticles(W / 2, H / 2);
+
+  // 定时关闭
+  clearTimeout(poemTimeout);
+  poemTimeout = setTimeout(() => {
+    poemOverlay.classList.remove("active");
+  }, 2000);
+}
+
+// ==================== 爱心阵型 ====================
+let heartFormation = null;
+
+function createHeartFormation() {
+  if (heartFormation) heartFormation.remove();
+  const container = document.createElement("div");
+  container.className = "heart-formation";
+  document.body.appendChild(container);
+  heartFormation = container;
+
+  const points = [];
+  for (let t = 0; t < Math.PI * 2; t += 0.07) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    points.push({ x, y });
+  }
+
+  const scale = Math.min(Math.min(W, H) * 0.022, 22);
+  const cx = W / 2;
+  const cy = H / 2 - 15;
+  const emojis = ["❤️", "💕", "💗", "💖", "💘", "💝", "♥️"];
+  const totalTime = points.length * 10; // 全部汇聚完成的时间
+
+  points.forEach((pt, i) => {
+    const heart = document.createElement("span");
+    heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    heart.className = "mini-heart";
+    heart.style.fontSize = (10 + Math.random() * 14) + "px";
+    heart.style.left = (Math.random() * W) + "px";
+    heart.style.top  = (Math.random() * H) + "px";
+    heart.style.transition = "all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+    container.appendChild(heart);
+
+    const tx = cx + pt.x * scale;
+    const ty = cy + pt.y * scale;
+
+    // 阶段1：汇聚到大爱心
+    setTimeout(() => {
+      heart.style.opacity = "1";
+      heart.style.left = tx + "px";
+      heart.style.top  = ty + "px";
+    }, i * 8);
+
+    // 阶段2：停留后爆炸散开（纯 opacity + scale，GPU 加速不卡）
+    const explodeDelay = totalTime + 1800;
+    setTimeout(() => {
+      heart.style.animation = "none";
+      heart.style.transition = "opacity 0.7s ease-out, transform 0.7s ease-out";
+      heart.style.opacity = "0";
+      heart.style.transform = "scale(3)";
+    }, explodeDelay + i * 3);
+  });
+
+  // 清理
+  setTimeout(() => {
+    if (heartFormation) heartFormation.remove();
+    heartFormation = null;
+  }, totalTime + 3000);
+}
+
+// dismissHeartFormation 已废弃，逻辑合入 createHeartFormation 的爆炸阶段
+
+function showConfession() {
+  showingConfession = true;
+  poemCard.className = "poem-card confession-card";
+  poemText.innerHTML = confessionText.replace(/\n/g, "<br>");
+  poemOverlay.classList.add("active");
+
+  // 告白信用粉色 + 金色粒子
+  spawnPoemParticles(W / 2, H / 2, true);
+
+  // 不自动关闭，等用户点击（爱心在关闭后触发）
+  clearTimeout(poemTimeout);
+}
+
+// 点击暗色背景关闭（点卡片本身不关，方便滚动阅读）
+poemOverlay.addEventListener("click", (e) => {
+  if (e.target !== poemOverlay) return; // 点击卡片区域不关
+  poemOverlay.classList.remove("active");
+  clearTimeout(poemTimeout);
+  if (showingConfession) {
+    showingConfession = false;
+    confessionReady = false;
+    usedMessages = [];
+    createHeartFormation();
+  }
+});
+
+// ==================== 诗意粒子爆发 ====================
+function spawnPoemParticles(cx, cy, isConfession) {
+  const colors = isConfession
+    ? ["#ff6b8a", "#ff8da1", "#ffb3c6", "#ffd1dc", "#ffd700", "#ffb74d", "#f06292", "#ff80ab"]
+    : ["#ffd700", "#ffb74d", "#ffcc80", "#ffe082", "#ffab40", "#ffd54f"];
+  for (let i = 0; i < 35; i++) {
+    const p = document.createElement("div");
+    p.className = "poem-particle";
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random() * 130;
+    p.style.setProperty("--px", Math.cos(angle) * dist + "px");
+    p.style.setProperty("--py", Math.sin(angle) * dist + "px");
+    p.style.left = cx + "px";
+    p.style.top  = cy + "px";
+    p.style.width  = (2 + Math.random() * 4) + "px";
+    p.style.height = p.style.width;
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.boxShadow = `0 0 6px ${p.style.background}`;
+    poemParticles.appendChild(p);
+    p.addEventListener("animationend", () => p.remove());
+  }
+}
+
+// ==================== 响应式 ====================
+window.addEventListener("resize", () => {
+  resize();
+  lanterns.forEach(l => {
+    l.baseX = Math.min(W - 80, Math.max(60, l.baseX));
+  });
+});
+
+console.log("🌻 等风也等你 — 送给特别的你");
+console.log("💡 点击孔明灯，看完所有悄悄话，最后有惊喜");
+</script>
+
+</body>
+</html>

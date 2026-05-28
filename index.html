@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 情人节惊喜 — 给星神</title>
+<style>
+  /* ===== 基础与氛围 ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #fce4ec, #f8bbd0, #f48fb1);
+    background-size: 400% 400%;
+    animation: bgShift 8s ease infinite;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    overflow: hidden;
+    transition: background 1.2s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ===== 主容器 ===== */
+  .container {
+    text-align: center;
+    z-index: 2;
+    position: relative;
+  }
+
+  /* ===== 标题 ===== */
+  .title {
+    font-size: 3rem;
+    font-weight: 700;
+    background: linear-gradient(45deg, #d81b60, #e91e63, #f06292);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.3rem;
+    text-shadow: none;
+    letter-spacing: 0.05em;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: #c2185b;
+    margin-bottom: 2rem;
+    opacity: 0.8;
+    letter-spacing: 0.08em;
+  }
+
+  /* ===== 爱心按钮 ===== */
+  .heart-wrapper {
+    display: inline-block;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s ease;
+  }
+
+  .heart-wrapper:active {
+    transform: scale(0.92);
+  }
+
+  .heart-btn {
+    width: 160px;
+    height: 160px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter 0.3s;
+  }
+
+  /* 纯 CSS 爱心 */
+  .heart-shape {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #e91e63, #f06292);
+    transform: rotate(45deg);
+    border-radius: 8px;
+    box-shadow: 0 0 40px rgba(233, 30, 99, 0.5),
+                0 0 80px rgba(233, 30, 99, 0.25);
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+  }
+
+  .heart-shape::before,
+  .heart-shape::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: inherit;
+    border-radius: 50%;
+  }
+
+  .heart-shape::before { top: -50px; left: 0; }
+  .heart-shape::after  { top: 0;    left: -50px; }
+
+  /* 爱心中央 emoji/图标 */
+  .heart-emoji {
+    position: relative;
+    z-index: 2;
+    font-size: 3rem;
+    pointer-events: none;
+    transition: transform 0.15s ease;
+  }
+
+  /* 每次点击的弹跳动画 */
+  @keyframes heartPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  .heart-pop {
+    animation: heartPop 0.35s ease;
+  }
+
+  /* ===== 点击计数器 ===== */
+  .counter {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    color: #ad1457;
+    opacity: 0.85;
+  }
+
+  .counter span {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #d81b60;
+  }
+
+  .progress-bar {
+    width: 200px;
+    height: 8px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 4px;
+    margin: 0.6rem auto 0;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e91e63, #f06292);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+
+  /* ===== 情话弹出 ===== */
+  .love-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: rgba(255,255,255,0.95);
+    color: #d81b60;
+    padding: 1.5rem 2.5rem;
+    border-radius: 20px;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    box-shadow: 0 8px 40px rgba(233,30,99,0.3);
+    z-index: 100;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: center;
+    max-width: 90vw;
+  }
+
+  .love-message.show {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* ===== 飘落元素 ===== */
+  .falling-item {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+    70%  { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg) scale(0.3); opacity: 0; }
+  }
+
+  /* ===== 烟花粒子 ===== */
+  .firework-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 60;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: fireworkBurst 1.2s ease-out forwards;
+  }
+
+  @keyframes fireworkBurst {
+    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  /* ===== 追光灯 ===== */
+  .spotlight-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 40%, transparent 120px, rgba(0,0,0,0.75) 200px);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .spotlight-overlay.active {
+    opacity: 1;
+  }
+
+  /* ===== 彩带 ===== */
+  .confetti {
+    position: fixed;
+    pointer-events: none;
+    z-index: 55;
+    width: 10px;
+    height: 20px;
+    border-radius: 2px;
+    animation: confettiFall 2.5s ease-in forwards;
+  }
+
+  @keyframes confettiFall {
+    0%   { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(1080deg); opacity: 0; }
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 600px) {
+    .title { font-size: 2rem; }
+    .heart-btn { width: 130px; height: 130px; }
+    .heart-shape { width: 75px; height: 75px; }
+    .heart-shape::before,
+    .heart-shape::after { width: 75px; height: 75px; }
+    .heart-shape::before { top: -37px; }
+    .heart-shape::after  { left: -37px; }
+    .heart-emoji { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 追光灯遮罩 -->
+  <div class="spotlight-overlay" id="spotlight"></div>
+
+  <!-- 主内容 -->
+  <div class="container">
+
+    <h1 class="title">💝 情人节快乐</h1>
+    <p class="subtitle">点击爱心 · 为 星神 制造惊喜 ✨</p>
+
+    <!-- 爱心按钮 -->
+    <div class="heart-wrapper" id="heartWrapper">
+      <div class="heart-btn" id="heartBtn">
+        <div class="heart-shape" id="heartShape"></div>
+        <div class="heart-emoji" id="heartEmoji">❤️</div>
+      </div>
+    </div>
+
+    <!-- 计数器 -->
+    <div class="counter">
+      你已经点击了 <span id="clickCount">0</span> 次
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <p style="font-size:0.8rem; margin-top:4px; opacity:0.6;">
+        再点 <strong id="clicksRemaining">5</strong> 次触发惊喜 🎁
+      </p>
+    </div>
+  </div>
+
+  <!-- 情话弹层 -->
+  <div class="love-message" id="loveMessage"></div>
+
+<script>
+// ==================== 情人节惊喜 — 献给星神 ====================
+
+// ----- 状态 -----
+let totalClicks = 0;          // 总点击数
+const CLICKS_PER_SURPRISE = 5; // 每 N 次点击触发惊喜
+
+// ----- DOM 引用 -----
+const heartWrapper = document.getElementById("heartWrapper");
+const heartBtn     = document.getElementById("heartBtn");
+const heartShape   = document.getElementById("heartShape");
+const heartEmoji   = document.getElementById("heartEmoji");
+const clickCountEl = document.getElementById("clickCount");
+const progressFill = document.getElementById("progressFill");
+const clicksRemain = document.getElementById("clicksRemaining");
+const loveMessage  = document.getElementById("loveMessage");
+const spotlight    = document.getElementById("spotlight");
+
+// ----- 音效引擎（Web Audio API，仅在用户交互后播放）-----
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  // 确保 AudioContext 被激活（某些浏览器需要）
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+}
+
+/** 播放「叮咚」提示音 */
+function playChime() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+
+  // 两个叠加的三角波，制造温暖铃音
+  [523.25, 659.25, 783.99].forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.18, now + i * 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.5);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now + i * 0.08);
+    osc.stop(now + i * 0.08 + 0.5);
+  });
+}
+
+/** 播放「惊喜」音效（更丰富） */
+function playSurpriseSound() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+
+  // 上行琶音
+  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.22, now + i * 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.6);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now + i * 0.1);
+    osc.stop(now + i * 0.1 + 0.6);
+  });
+}
+
+// ----- 爱心弹跳动画 -----
+function popHeart() {
+  heartBtn.classList.remove("heart-pop");
+  void heartBtn.offsetWidth; // 强制回流以重新触发动画
+  heartBtn.classList.add("heart-pop");
+}
+
+// ----- UI 更新 -----
+function updateUI() {
+  clickCountEl.textContent = totalClicks;
+  const progressInCycle = totalClicks % CLICKS_PER_SURPRISE;
+  progressFill.style.width = (progressInCycle / CLICKS_PER_SURPRISE * 100) + "%";
+  clicksRemain.textContent = CLICKS_PER_SURPRISE - progressInCycle;
+}
+
+// ==================== 惊喜效果实现 ====================
+
+/** 创建飘落元素（爱心 / 玫瑰花瓣） */
+function spawnFallingItem(emoji, durationRange) {
+  const el = document.createElement("div");
+  el.className = "falling-item";
+  el.textContent = emoji;
+  el.style.left = Math.random() * 100 + "%";
+  el.style.fontSize = (14 + Math.random() * 26) + "px";
+  el.style.animationDuration = (durationRange[0] + Math.random() * durationRange[1]) + "s";
+  el.style.animationDelay = Math.random() * 0.6 + "s";
+  document.body.appendChild(el);
+
+  el.addEventListener("animationend", () => el.remove());
+}
+
+/** 惊喜 1：满屏飘落小爱心和玫瑰花瓣 */
+function surpriseFallingHearts() {
+  const items = ["❤️", "💕", "💗", "💖", "🌹", "💝", "💘", "✨", "💓", "🩷"];
+  for (let i = 0; i < 45; i++) {
+    const emoji = items[Math.floor(Math.random() * items.length)];
+    spawnFallingItem(emoji, [2.5, 4.5]);
+  }
+}
+
+/** 惊喜 2：显示随机情话 */
+const loveMessages = [
+  "星神，遇见你是我这辈子最美的意外 💫",
+  "你是我宇宙里最亮的那颗星 ✨",
+  "每一天都想和你一起看日落 🌅",
+  "喜欢你，像春天的风，温柔又绵长 🌸",
+  "有你在身边，平凡的日子也会发光 💖",
+  "你一笑，我的世界就亮了 🌞",
+  "不管多远，我的心都朝着你的方向 💘",
+  "和你在一起，每一秒都是惊喜 🎁",
+  "你是我的软肋，也是我的铠甲 🛡️",
+  "星河滚烫，你是人间理想 🌌",
+  "这辈子最想做的事，就是陪你慢慢变老 👴👵",
+  "你的名字，是我听过最短的情诗 📜",
+];
+
+function surpriseLoveMessage() {
+  const msg = loveMessages[Math.floor(Math.random() * loveMessages.length)];
+  loveMessage.textContent = msg;
+  loveMessage.classList.add("show");
+  setTimeout(() => loveMessage.classList.remove("show"), 2800);
+}
+
+/** 惊喜 3：爱心颜色 / 背景渐变切换 */
+const colorThemes = [
+  { bg: "linear-gradient(135deg, #fce4ec, #f8bbd0, #f48fb1)", heart: "linear-gradient(135deg, #e91e63, #f06292)", glow: "rgba(233, 30, 99, 0.5)" },
+  { bg: "linear-gradient(135deg, #ede7f6, #d1c4e9, #b39ddb)", heart: "linear-gradient(135deg, #7c4dff, #b388ff)", glow: "rgba(124, 77, 255, 0.5)" },
+  { bg: "linear-gradient(135deg, #e0f7fa, #b2ebf2, #80deea)", heart: "linear-gradient(135deg, #00bcd4, #4dd0e1)", glow: "rgba(0, 188, 212, 0.5)" },
+  { bg: "linear-gradient(135deg, #fff3e0, #ffccbc, #ffab91)", heart: "linear-gradient(135deg, #ff6e40, #ff8a65)", glow: "rgba(255, 110, 64, 0.5)" },
+  { bg: "linear-gradient(135deg, #f3e5f5, #e1bee7, #ce93d8)", heart: "linear-gradient(135deg, #ab47bc, #ce93d8)", glow: "rgba(171, 71, 188, 0.5)" },
+  { bg: "linear-gradient(135deg, #fce4ec, #f8bbd0, #f48fb1)", heart: "linear-gradient(135deg, #d81b60, #e91e63)", glow: "rgba(216, 27, 96, 0.6)" },
+  { bg: "linear-gradient(135deg, #fff9c4, #fff176, #ffee58)", heart: "linear-gradient(135deg, #f9a825, #fdd835)", glow: "rgba(249, 168, 37, 0.5)" },
+];
+
+let currentThemeIndex = 0;
+
+function surpriseColorShift() {
+  currentThemeIndex = (currentThemeIndex + 1) % colorThemes.length;
+  const theme = colorThemes[currentThemeIndex];
+  document.body.style.background = theme.bg;
+  heartShape.style.background = theme.heart;
+  heartShape.style.boxShadow = `0 0 40px ${theme.glow}, 0 0 80px ${theme.glow}`;
+}
+
+/** 惊喜 4：烟花 / 彩带绽放 */
+function surpriseFireworks() {
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight * 0.4;
+
+  // 烟花粒子
+  const colors = ["#e91e63", "#f06292", "#ff5722", "#ffc107", "#ff4081",
+                  "#7c4dff", "#00bcd4", "#ff6e40", "#ec407a", "#ffab40"];
+  for (let i = 0; i < 80; i++) {
+    const particle = document.createElement("div");
+    particle.className = "firework-particle";
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 60 + Math.random() * 200;
+    particle.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+    particle.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+    particle.style.left = centerX + "px";
+    particle.style.top  = centerY + "px";
+    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+    particle.style.width  = (3 + Math.random() * 7) + "px";
+    particle.style.height = (3 + Math.random() * 7) + "px";
+    document.body.appendChild(particle);
+    particle.addEventListener("animationend", () => particle.remove());
+  }
+
+  // 彩带
+  const confettiColors = ["#e91e63", "#f06292", "#ffc107", "#ff5722",
+                          "#7c4dff", "#00bcd4", "#ec407a", "#ff4081"];
+  for (let i = 0; i < 60; i++) {
+    const confetti = document.createElement("div");
+    confetti.className = "confetti";
+    confetti.style.left = Math.random() * 100 + "%";
+    confetti.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+    confetti.style.width  = (6 + Math.random() * 10) + "px";
+    confetti.style.height = (8 + Math.random() * 18) + "px";
+    confetti.style.animationDuration = (1.8 + Math.random() * 3) + "s";
+    confetti.style.animationDelay = Math.random() * 0.4 + "s";
+    document.body.appendChild(confetti);
+    confetti.addEventListener("animationend", () => confetti.remove());
+  }
+}
+
+/** 惊喜 5：追光灯效果 */
+function surpriseSpotlight() {
+  spotlight.classList.add("active");
+  setTimeout(() => spotlight.classList.remove("active"), 2200);
+}
+
+/** 惊喜 6：爱心变成礼物盒 */
+function surpriseGiftBox() {
+  const originalEmoji = heartEmoji.textContent;
+  heartEmoji.textContent = "🎁";
+  heartEmoji.style.transform = "scale(1.25)";
+  setTimeout(() => {
+    heartEmoji.textContent = originalEmoji;
+    heartEmoji.style.transform = "scale(1)";
+  }, 1800);
+}
+
+/** 惊喜 7：满屏星星闪烁 */
+function surpriseStars() {
+  for (let i = 0; i < 30; i++) {
+    const star = document.createElement("div");
+    star.textContent = ["✨", "🌟", "⭐", "💫"][Math.floor(Math.random() * 4)];
+    star.style.cssText = `
+      position: fixed;
+      pointer-events: none;
+      z-index: 55;
+      font-size: ${18 + Math.random() * 32}px;
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      animation: starTwinkle ${0.8 + Math.random() * 1.4}s ease-in-out forwards;
+    `;
+    document.body.appendChild(star);
+    star.addEventListener("animationend", () => star.remove());
+  }
+
+  // 动态注入闪烁动画
+  if (!document.getElementById("starTwinkleStyle")) {
+    const style = document.createElement("style");
+    style.id = "starTwinkleStyle";
+    style.textContent = `
+      @keyframes starTwinkle {
+        0%   { opacity: 0; transform: scale(0); }
+        40%  { opacity: 1; transform: scale(1.4); }
+        100% { opacity: 0; transform: scale(0.6); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
+// ----- 惊喜调度 -----
+const surpriseEffects = [
+  surpriseFallingHearts,
+  surpriseLoveMessage,
+  surpriseColorShift,
+  surpriseFireworks,
+  surpriseSpotlight,
+  surpriseGiftBox,
+  surpriseStars,
+];
+
+/** 随机触发一个惊喜效果 */
+function triggerRandomSurprise() {
+  const effect = surpriseEffects[Math.floor(Math.random() * surpriseEffects.length)];
+  effect();
+  playSurpriseSound();
+}
+
+// ==================== 点击处理 ====================
+
+heartWrapper.addEventListener("click", () => {
+  // 初始化音频（第一次点击时）
+  initAudio();
+
+  totalClicks++;
+  popHeart();
+  playChime();
+  updateUI();
+
+  // 每 CLICKS_PER_SURPRISE 次触发惊喜
+  if (totalClicks % CLICKS_PER_SURPRISE === 0) {
+    triggerRandomSurprise();
+  }
+});
+
+// ==================== 初始化 ====================
+updateUI();
+
+// 页面加载时飘几片花瓣作为欢迎
+setTimeout(() => {
+  for (let i = 0; i < 8; i++) {
+    spawnFallingItem(["🌹", "💕", "✨", "💖"][Math.floor(Math.random() * 4)], [3, 5]);
+  }
+}, 500);
+
+console.log("💝 情人节快乐，星神！希望你喜欢这个惊喜~");
+console.log("💡 提示：每点击爱心 " + CLICKS_PER_SURPRISE + " 次，就会触发一个随机惊喜效果哦！");
+</script>
+
+</body>
+</html>
